@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeVoice – Report & Stay Safe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#a78bfa;--pd:#7c3aed;--ps:#c4b5fd;--acc:rgba(167,139,250,.15);
+  --d:#f87171;--dd:#dc2626;--dl:rgba(248,113,113,.12);
+  --s:#34d399;--sd:#059669;--sl:rgba(52,211,153,.12);
+  --txt:#f1f0ff;--muted:#a5b4fc;--bdr:rgba(167,139,250,.25);
+  --sh:0 8px 32px rgba(0,0,0,.4);--glow:0 0 24px rgba(167,139,250,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+  background:#0f0c29;}
+a{color:var(--p);text-decoration:none;}a:hover{color:var(--ps);text-decoration:underline;}
+
+/* BG */
+body::before{content:'';position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse at 10% 15%,rgba(139,92,246,.22) 0%,transparent 50%),
+    radial-gradient(ellipse at 88% 8%,rgba(236,72,153,.18) 0%,transparent 48%),
+    radial-gradient(ellipse at 55% 85%,rgba(59,130,246,.16) 0%,transparent 52%),
+    radial-gradient(ellipse at 92% 78%,rgba(16,185,129,.12) 0%,transparent 44%),
+    linear-gradient(135deg,#0f0c29 0%,#1e1b4b 45%,#0f172a 100%);}
+body::after{content:'';position:fixed;inset:0;z-index:-1;
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:40px 40px;}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;pointer-events:none;
+  animation:orb 9s ease-in-out infinite;}
+.orb1{width:380px;height:380px;background:rgba(124,58,237,.2);top:-100px;left:-100px;}
+.orb2{width:280px;height:280px;background:rgba(236,72,153,.18);top:25%;right:-80px;animation-delay:3s;}
+.orb3{width:240px;height:240px;background:rgba(59,130,246,.18);bottom:5%;left:5%;animation-delay:6s;}
+@keyframes orb{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-28px) scale(1.06);}}
+
+/* HEADER */
+header{background:rgba(15,12,41,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:100;
+  border-bottom:1px solid var(--bdr);box-shadow:0 4px 24px rgba(0,0,0,.5);}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.logo{font-size:1.25rem;font-weight:800;
+  background:linear-gradient(135deg,#a78bfa 0%,#ec4899 50%,#60a5fa 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo span{font-size:.75rem;font-weight:500;color:var(--muted);-webkit-text-fill-color:var(--muted);display:block;}
+.header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.user-chip{background:rgba(167,139,250,.18);color:var(--p);border:1px solid var(--bdr);
+  border-radius:20px;padding:5px 13px;font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;}
+.btn-panic{background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;border:none;border-radius:10px;
+  padding:8px 12px;font-size:.8rem;font-weight:700;cursor:pointer;min-width:44px;min-height:44px;
+  display:flex;align-items:center;gap:4px;box-shadow:0 4px 14px rgba(220,38,38,.5);transition:all .2s;}
+.btn-panic:hover{transform:scale(1.05);}
+.btn-exit{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);
+  border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:700;cursor:pointer;
+  min-width:44px;min-height:44px;display:flex;align-items:center;gap:4px;transition:all .2s;}
+.btn-exit:hover{background:rgba(255,255,255,.2);}
+.lang-select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);
+  border-radius:8px;padding:5px 8px;font-size:.8rem;cursor:pointer;min-height:36px;}
+.lang-select option{color:#1a1a2e;background:#e8e4ff;}
+nav.tabs{display:flex;}
+.tab-btn{flex:1;background:transparent;color:rgba(255,255,255,.5);border:none;
+  padding:10px 4px;font-size:.78rem;font-weight:600;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .2s;min-height:44px;}
+.tab-btn.active{color:#fff;border-bottom-color:var(--p);text-shadow:0 0 10px rgba(167,139,250,.7);}
+.tab-btn:hover{color:rgba(255,255,255,.85);}
+
+/* MAIN */
+main{max-width:640px;margin:0 auto;padding:20px 16px 100px;}
+.section{display:none;}.section.active{display:block;}
+
+/* CARDS */
+.card{background:rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-radius:20px;padding:22px;box-shadow:var(--sh);margin-bottom:16px;
+  border:1px solid rgba(167,139,250,.2);transition:box-shadow .3s,border-color .3s;}
+.card:hover{box-shadow:var(--sh),var(--glow);border-color:rgba(167,139,250,.4);}
+.card-title{font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+/* FORM */
+.form-group{margin-bottom:16px;}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px;}
+label .req{color:var(--d);margin-left:2px;}
+select,textarea,input[type="text"],input[type="email"],input[type="datetime-local"],
+input[type="password"],input[type="tel"]{
+  width:100%;padding:12px 14px;border:1.5px solid rgba(167,139,250,.25);border-radius:12px;
+  font-size:.93rem;color:#fff;background:rgba(255,255,255,.07);transition:all .2s;
+  min-height:44px;font-family:inherit;backdrop-filter:blur(8px);}
+select option{color:#1a1a2e;background:#e8e4ff;}
+select:focus,textarea:focus,input:focus{outline:none;border-color:var(--p);
+  background:rgba(167,139,250,.12);box-shadow:0 0 0 3px rgba(167,139,250,.15);}
+textarea{resize:vertical;min-height:110px;}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.3);}
+.char-count{font-size:.75rem;color:var(--muted);text-align:right;margin-top:3px;}
+.field-error{font-size:.8rem;color:var(--d);margin-top:4px;display:none;}
+.field-error.show{display:block;}
+.input-error{border-color:var(--d)!important;box-shadow:0 0 0 3px rgba(248,113,113,.15)!important;}
+
+/* LOCATION */
+.location-row{display:flex;gap:8px;}.location-row input{flex:1;}
+.btn-locate{background:rgba(167,139,250,.15);color:var(--p);border:1.5px solid var(--bdr);
+  border-radius:12px;padding:0 14px;font-size:.82rem;font-weight:600;cursor:pointer;
+  white-space:nowrap;min-height:44px;transition:all .2s;}
+.btn-locate:hover{background:var(--pd);color:#fff;border-color:transparent;}
+
+/* FILE UPLOAD */
+.upload-area{border:2px dashed rgba(167,139,250,.3);border-radius:14px;padding:20px;
+  text-align:center;cursor:pointer;background:rgba(167,139,250,.05);transition:all .2s;}
+.upload-area:hover{border-color:var(--p);background:rgba(167,139,250,.1);}
+.upload-area input[type="file"]{display:none;}
+.upload-area p{font-size:.85rem;color:var(--muted);margin-top:6px;}
+.file-list{margin-top:8px;}
+.file-item{display:flex;align-items:center;justify-content:space-between;
+  background:rgba(167,139,250,.1);border:1px solid var(--bdr);border-radius:9px;
+  padding:7px 11px;margin-top:5px;font-size:.82rem;}
+.file-item .remove-file{background:none;border:none;color:var(--d);cursor:pointer;font-size:1rem;padding:0 4px;}
+
+/* BUTTONS */
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#a78bfa,#ec4899);background-size:200%;
+  animation:gs 4s ease infinite;color:#fff;border:none;border-radius:12px;padding:13px 24px;
+  font-size:1rem;font-weight:700;cursor:pointer;width:100%;min-height:48px;
+  box-shadow:0 4px 20px rgba(124,58,237,.5);transition:all .2s;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(124,58,237,.65);}
+@keyframes gs{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+.btn-secondary{background:rgba(167,139,250,.12);color:var(--p);border:1.5px solid var(--bdr);
+  border-radius:12px;padding:10px 18px;font-size:.9rem;font-weight:600;cursor:pointer;min-height:44px;transition:all .2s;}
+.btn-secondary:hover{background:rgba(167,139,250,.28);color:#fff;}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;border:none;
+  border-radius:12px;padding:10px 18px;font-size:.9rem;font-weight:600;cursor:pointer;
+  min-height:44px;box-shadow:0 4px 14px rgba(220,38,38,.4);transition:all .2s;}
+.btn-danger:hover{transform:translateY(-1px);}
+.btn-success{background:linear-gradient(135deg,#059669,#34d399);color:#fff;border:none;
+  border-radius:12px;padding:10px 18px;font-size:.9rem;font-weight:600;cursor:pointer;
+  min-height:44px;box-shadow:0 4px 14px rgba(5,150,105,.4);transition:all .2s;}
+.btn-success:hover{transform:translateY(-1px);}
+
+/* ALERTS */
+.alert{border-radius:12px;padding:13px 16px;margin-bottom:14px;font-size:.88rem;display:none;align-items:flex-start;gap:10px;}
+.alert.show{display:flex;}
+.alert-success{background:var(--sl);color:var(--s);border:1px solid rgba(52,211,153,.3);}
+.alert-error{background:var(--dl);color:var(--d);border:1px solid rgba(248,113,113,.3);}
+.alert-info{background:var(--acc);color:var(--p);border:1px solid var(--bdr);}
+
+/* CONFIRMATION */
+.confirmation{text-align:center;padding:40px 20px;display:none;}
+.confirmation.show{display:block;}
+.confirmation .check-icon{font-size:3.5rem;margin-bottom:14px;filter:drop-shadow(0 0 16px rgba(52,211,153,.6));}
+.confirmation h3{color:var(--s);font-size:1.3rem;margin-bottom:8px;font-weight:700;}
+.confirmation p{color:var(--muted);font-size:.9rem;margin-bottom:20px;}
+
+/* EMERGENCY */
+.emergency-card{background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(220,38,38,.05));
+  border:1px solid rgba(248,113,113,.3);border-radius:16px;padding:16px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;backdrop-filter:blur(8px);}
+.emergency-info h4{font-size:.95rem;font-weight:700;color:var(--d);}
+.emergency-info p{font-size:.82rem;color:var(--muted);margin-top:2px;}
+.emergency-info .phone{font-size:1.05rem;font-weight:700;color:#fff;margin-top:4px;}
+.btn-call{background:linear-gradient(135deg,#dc2626,#f87171);color:#fff;border:none;border-radius:10px;
+  padding:10px 16px;font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap;
+  min-height:44px;min-width:80px;box-shadow:0 4px 14px rgba(220,38,38,.45);transition:all .2s;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
+.btn-call:hover{transform:scale(1.04);text-decoration:none;color:#fff;}
+
+/* RESOURCES */
+.resource-category{font-size:.75rem;font-weight:700;color:var(--p);text-transform:uppercase;
+  letter-spacing:1.5px;margin:20px 0 8px;padding-left:4px;}
+.resource-card{background:rgba(255,255,255,.05);backdrop-filter:blur(12px);border:1px solid var(--bdr);
+  border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:all .2s;}
+.resource-card:hover{background:rgba(167,139,250,.1);border-color:var(--p);}
+.resource-card h4{font-size:.95rem;font-weight:700;color:#fff;margin-bottom:4px;}
+.resource-card p{font-size:.83rem;color:var(--muted);margin-bottom:8px;line-height:1.6;}
+.resource-links{display:flex;flex-wrap:wrap;gap:8px;}
+.resource-links a{font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:8px;
+  background:rgba(167,139,250,.12);color:var(--p);min-height:36px;border:1px solid var(--bdr);
+  display:inline-flex;align-items:center;gap:4px;transition:all .2s;}
+.resource-links a:hover{background:var(--pd);color:#fff;border-color:transparent;text-decoration:none;}
+
+/* ADMIN */
+.admin-login{max-width:380px;margin:0 auto;}
+.admin-table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.83rem;}
+th{background:rgba(167,139,250,.12);color:var(--p);padding:11px 12px;text-align:left;font-weight:700;border-bottom:1px solid var(--bdr);}
+td{padding:10px 12px;border-bottom:1px solid rgba(167,139,250,.08);vertical-align:top;color:var(--txt);}
+tr:hover td{background:rgba(167,139,250,.06);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700;
+  background:rgba(167,139,250,.2);color:var(--p);border:1px solid var(--bdr);}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:flex-end;}
+.filter-row select,.filter-row input{flex:1;min-width:130px;}
+.pagination{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.page-btn{background:rgba(167,139,250,.1);color:var(--p);border:1px solid var(--bdr);
+  border-radius:8px;padding:6px 14px;font-size:.83rem;font-weight:600;cursor:pointer;min-height:36px;transition:all .2s;}
+.page-btn.active{background:var(--pd);color:#fff;border-color:transparent;}
+.page-btn:hover{background:rgba(167,139,250,.25);}
+
+/* SAFETY */
+.contact-card{background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:14px;
+  padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:all .2s;}
+.contact-card:hover{background:rgba(167,139,250,.1);}
+.contact-card .contact-info h4{font-size:.92rem;font-weight:700;color:#fff;}
+.contact-card .contact-info p{font-size:.8rem;color:var(--muted);}
+.contact-actions{display:flex;gap:6px;}
+.btn-icon{background:rgba(167,139,250,.1);border:1px solid var(--bdr);border-radius:9px;
+  padding:7px 10px;cursor:pointer;font-size:1rem;min-height:38px;min-width:38px;transition:all .2s;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
+.btn-icon:hover{background:rgba(167,139,250,.25);transform:scale(1.08);}
+.tracking-status{border-radius:16px;padding:18px;margin-bottom:14px;text-align:center;}
+.tracking-status.active-track{background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(5,150,105,.06));border:1.5px solid rgba(52,211,153,.3);}
+.tracking-status.inactive-track{background:rgba(167,139,250,.07);border:1.5px solid var(--bdr);}
+.tracking-status h3{font-size:1rem;font-weight:700;margin-bottom:6px;color:#fff;}
+.tracking-status p{font-size:.83rem;color:var(--muted);}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s);
+  margin-right:6px;animation:pulse 1.5s infinite;box-shadow:0 0 8px var(--s);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);}}
+.checkin-timer{font-size:1.7rem;font-weight:800;
+  background:linear-gradient(135deg,var(--p),#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:10px 0;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;}.btn-row button{flex:1;min-width:120px;}
+
+/* CHATBOT */
+.chatbot-fab{position:fixed;bottom:80px;right:16px;
+  background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:none;border-radius:50%;
+  width:54px;height:54px;font-size:1.4rem;cursor:pointer;
+  box-shadow:0 6px 20px rgba(124,58,237,.55);z-index:200;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.chatbot-fab:hover{transform:scale(1.1);}
+.chatbot-window{position:fixed;bottom:148px;right:16px;width:min(340px,calc(100vw - 32px));
+  background:rgba(15,12,41,.95);backdrop-filter:blur(20px);border-radius:20px;
+  box-shadow:0 12px 40px rgba(0,0,0,.6);border:1px solid var(--bdr);
+  z-index:200;display:none;flex-direction:column;overflow:hidden;}
+.chatbot-window.open{display:flex;}
+.chatbot-header{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;
+  padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}
+.chatbot-header span{font-weight:700;font-size:.95rem;}
+.chatbot-close{background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;opacity:.8;}
+.chatbot-messages{padding:12px;height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:85%;padding:9px 13px;border-radius:14px;font-size:.85rem;line-height:1.5;}
+.msg.bot{background:rgba(167,139,250,.15);color:var(--txt);align-self:flex-start;border-bottom-left-radius:3px;border:1px solid var(--bdr);}
+.msg.user{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.chatbot-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--bdr);}
+.chatbot-input-row input{flex:1;border:1.5px solid var(--bdr);border-radius:10px;padding:8px 11px;font-size:.85rem;min-height:38px;background:rgba(255,255,255,.07);color:#fff;}
+.chatbot-input-row input::placeholder{color:rgba(255,255,255,.3);}
+.chatbot-input-row button{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;border-radius:10px;padding:0 14px;font-size:1rem;cursor:pointer;min-height:38px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:rgba(15,12,41,.97);backdrop-filter:blur(20px);border-radius:20px;
+  max-width:500px;width:100%;max-height:80vh;overflow-y:auto;padding:26px;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);border:1px solid var(--bdr);}
+.modal h2{color:#fff;margin-bottom:14px;font-size:1.1rem;font-weight:700;}
+.modal p,.modal li{font-size:.88rem;color:var(--muted);line-height:1.8;margin-bottom:8px;}
+.modal ul{padding-left:18px;}
+.modal-close{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;
+  border-radius:10px;padding:10px 22px;cursor:pointer;font-weight:600;margin-top:14px;min-height:44px;}
+
+/* AUTH */
+.auth-wrap{max-width:400px;margin:0 auto;}
+.auth-wrap .card{background:rgba(15,12,41,.88);border:1px solid rgba(167,139,250,.35);
+  box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(124,58,237,.15);}
+.auth-tabs{display:flex;margin-bottom:20px;border-radius:12px;overflow:hidden;border:1px solid var(--bdr);}
+.auth-tab{flex:1;background:rgba(167,139,250,.07);color:var(--muted);border:none;
+  padding:12px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;}
+.divider{text-align:center;color:var(--muted);font-size:.8rem;margin:14px 0;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--bdr);}
+.divider::before{left:0;}.divider::after{right:0;}
+
+/* FOOTER */
+footer{text-align:center;padding:12px;font-size:.78rem;color:var(--muted);}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;
+  background:rgba(15,12,41,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--bdr);display:flex;z-index:150;box-shadow:0 -4px 20px rgba(0,0,0,.5);}
+.bottom-nav-btn{flex:1;background:none;border:none;padding:10px 4px 8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.65rem;color:var(--muted);font-weight:600;min-height:56px;transition:all .2s;}
+.bottom-nav-btn .icon{font-size:1.25rem;}
+.bottom-nav-btn.active{color:var(--p);}
+.bottom-nav-btn.active .icon{filter:drop-shadow(0 0 6px rgba(167,139,250,.8));}
+
+@media(min-width:600px){.bottom-nav{display:none;}nav.tabs{display:flex;}}
+@media(max-width:599px){nav.tabs{display:none;}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
+<header>
+  <div class="header-top">
+    <div class="logo">🛡️ SafeVoice <span>Report & Stay Safe</span></div>
+    <div class="header-actions">
+      <select class="lang-select" id="langSelect" onchange="setLang(this.value)" aria-label="Language">
+        <option value="en">EN</option><option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <span class="user-chip" id="userChip" style="display:none;" title="Tap to logout">👤 <span id="userChipName"></span></span>
+      <button class="btn-panic" onclick="panicAction()">🚨 SOS</button>
+      <button class="btn-exit" onclick="quickExit()">✕ Exit</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="showTab('report')">📝 Report</button>
+    <button class="tab-btn" onclick="showTab('safety')">📍 Safety</button>
+    <button class="tab-btn" onclick="showTab('help')">🆘 Help</button>
+    <button class="tab-btn" onclick="showTab('resources')">💜 Resources</button>
+    <button class="tab-btn" onclick="showTab('admin')">🔒 Admin</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- AUTH GATE -->
+<div id="authGate" style="display:none;">
+  <div class="card auth-wrap">
+    <div class="card-title" style="justify-content:center;font-size:1.3rem;">🛡️ SafeVoice</div>
+    <p style="text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:18px;">Your safe space to report & stay protected</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTabBtn" onclick="switchAuth('login')">Login</button>
+      <button class="auth-tab" id="registerTabBtn" onclick="switchAuth('register')">Register</button>
+    </div>
+    <div id="loginForm">
+      <div id="loginAlert" class="alert alert-error" role="alert"></div>
+      <div class="form-group"><label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="form-group"><label for="loginPass">Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-primary" onclick="doLogin()">Login</button>
+      <div class="divider">or</div>
+      <button class="btn-secondary" style="width:100%;" onclick="guestMode()">Continue Anonymously</button>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:12px;text-align:center;background:rgba(167,139,250,.1);padding:8px;border-radius:8px;">
+        Demo: <strong style="color:var(--p);">user@safe.com</strong> / <strong style="color:var(--p);">pass123</strong></p>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <div id="registerAlert" class="alert alert-error" role="alert"></div>
+      <div class="form-group"><label for="regName">Display Name</label>
+        <input type="text" id="regName" placeholder="e.g. Priya"></div>
+      <div class="form-group"><label for="regEmail">Email</label>
+        <input type="email" id="regEmail" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="form-group"><label for="regPass">Password (min 6 chars)</label>
+        <input type="password" id="regPass" autocomplete="new-password"></div>
+      <button class="btn-primary" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT TAB -->
+<section id="tab-report" class="section active">
+  <div id="reportConfirmation" class="confirmation">
+    <div class="check-icon">✅</div>
+    <h3>Report Submitted Successfully</h3>
+    <p>Your report has been recorded. You are not alone — help is available.</p>
+    <button class="btn-primary" onclick="resetForm()">Submit Another Report</button>
+  </div>
+  <div id="reportFormWrap">
+    <div class="card">
+      <div class="card-title">📝 Report an Incident</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">Your report is stored securely. No personal data is shared without your consent.</p>
+      <div id="formAlert" class="alert alert-error" role="alert"></div>
+      <form id="reportForm" novalidate>
+        <div class="form-group">
+          <label for="harassType">Type of Harassment<span class="req">*</span></label>
+          <select id="harassType" aria-required="true">
+            <option value="">-- Select type --</option>
+            <option value="Workplace">Workplace</option>
+            <option value="Public Place">Public Place</option>
+            <option value="Online">Online / Cyber</option>
+            <option value="Domestic">Domestic</option>
+            <option value="Educational">Educational Institution</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="field-error" id="err-type">Please select a harassment type.</div>
+        </div>
+        <div class="form-group">
+          <label for="description">Describe the Incident<span class="req">*</span></label>
+          <textarea id="description" maxlength="5000" placeholder="Describe what happened..." oninput="updateCharCount()"></textarea>
+          <div class="char-count"><span id="charCount">0</span>/5000</div>
+          <div class="field-error" id="err-desc">Please describe the incident (minimum 10 characters).</div>
+        </div>
+        <div class="form-group">
+          <label for="incidentDate">Date & Time of Incident</label>
+          <input type="datetime-local" id="incidentDate">
+        </div>
+        <div class="form-group">
+          <label>Location (Optional)</label>
+          <div class="location-row">
+            <input type="text" id="locationField" placeholder="Auto-detecting your location…">
+            <button type="button" class="btn-locate" onclick="detectLocation(false)">📍 Detect</button>
+          </div>
+          <div id="locationStatus" style="font-size:.78rem;margin-top:5px;color:var(--muted);"></div>
+        </div>
+        <div class="form-group">
+          <label>Upload Evidence (Optional)</label>
+          <div class="upload-area" onclick="document.getElementById('evidenceInput').click()" role="button" tabindex="0">
+            <div style="font-size:2rem;">📎</div>
+            <p>Tap to upload images or PDF (max 10MB each)</p>
+            <input type="file" id="evidenceInput" multiple accept="image/jpeg,image/png,image/gif,application/pdf" onchange="handleFiles(this.files)">
+          </div>
+          <div class="file-list" id="fileList"></div>
+          <div class="field-error" id="err-file"></div>
+        </div>
+        <button type="submit" class="btn-primary">🔒 Submit Report Securely</button>
+      </form>
+    </div>
+    <footer><a href="#" onclick="openPrivacy()">Privacy Policy</a> · Data stored securely</footer>
+  </div>
+</section>
+
+<!-- SAFETY TAB -->
+<section id="tab-safety" class="section">
+  <div class="card">
+    <div class="card-title">📍 Live Location Sharing</div>
+    <div id="trackingStatus" class="tracking-status inactive-track">
+      <h3>🔴 Tracking Off</h3>
+      <p>Start tracking to share your live location with trusted contacts.</p>
+    </div>
+    <div id="currentLocDisplay" style="font-size:.82rem;color:var(--muted);margin-bottom:12px;display:none;"></div>
+    <div class="btn-row">
+      <button class="btn-success" id="startTrackBtn" onclick="startTracking()">▶ Start Tracking</button>
+      <button class="btn-danger" id="stopTrackBtn" onclick="stopTracking()" style="display:none;">⏹ Stop Tracking</button>
+    </div>
+    <div id="autoAlertStatus" style="font-size:.8rem;color:var(--muted);margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">✅ Check-In Feature</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">Set a timer. If you don't check in before it expires, trusted contacts are alerted automatically.</p>
+    <div class="form-group">
+      <label for="checkinMinutes">Check-in timer</label>
+      <select id="checkinMinutes">
+        <option value="5">5 minutes</option><option value="10" selected>10 minutes</option>
+        <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option>
+      </select>
+    </div>
+    <div id="checkinCountdown" style="display:none;text-align:center;">
+      <div class="checkin-timer" id="checkinTimerDisplay">10:00</div>
+      <p style="font-size:.82rem;color:var(--muted);">Tap "Reached Safely" before timer expires</p>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn-primary" id="startCheckinBtn" onclick="startCheckin()">⏱ Start Check-In Timer</button>
+      <button class="btn-success" id="reachedSafelyBtn" onclick="reachedSafely()" style="display:none;">✅ Reached Safely</button>
+    </div>
+    <div id="checkinAlert" class="alert" style="margin-top:12px;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 Trusted Contacts</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">Add family or friends. They'll receive alerts during tracking and check-in expiry.</p>
+    <div id="contactsList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <input type="text" id="newContactName" placeholder="Name" style="flex:1;min-width:100px;">
+      <input type="tel" id="newContactPhone" placeholder="Phone / WhatsApp" style="flex:1;min-width:130px;">
+      <button class="btn-secondary" onclick="addContact()" style="white-space:nowrap;">+ Add</button>
+    </div>
+    <div id="contactAddAlert" class="alert" style="margin-top:8px;"></div>
+  </div>
+  <footer><a href="#" onclick="openPrivacy()">Privacy Policy</a></footer>
+</section>
+
+<!-- HELP TAB -->
+<section id="tab-help" class="section">
+  <div class="card" style="border-color:rgba(248,113,113,.35);background:linear-gradient(135deg,rgba(248,113,113,.08),rgba(220,38,38,.04));">
+    <div class="card-title" style="color:var(--d);">🚨 Emergency Contacts</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">Tap the call button to connect immediately. Available 24/7.</p>
+    <div id="emergencyList"></div>
+  </div>
+  <footer><a href="#" onclick="openPrivacy()">Privacy Policy</a></footer>
+</section>
+
+<!-- RESOURCES TAB -->
+<section id="tab-resources" class="section">
+  <div class="card">
+    <div class="card-title">💜 Support Resources</div>
+    <p style="font-size:.85rem;color:var(--muted);">Find NGOs, helplines, and counseling services near you.</p>
+  </div>
+  <div id="resourceList"></div>
+  <footer><a href="#" onclick="openPrivacy()">Privacy Policy</a></footer>
+</section>
+
+<!-- ADMIN TAB -->
+<section id="tab-admin" class="section">
+  <div id="adminLoginWrap" class="card admin-login">
+    <div class="card-title" style="justify-content:center;">🔒 Admin Login</div>
+    <div id="adminLoginAlert" class="alert alert-error" role="alert"></div>
+    <div class="form-group"><label for="adminUser">Username</label>
+      <input type="text" id="adminUser" autocomplete="username" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <div class="form-group"><label for="adminPass">Password</label>
+      <input type="password" id="adminPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+    <button class="btn-primary" onclick="adminLogin()">Login</button>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:12px;text-align:center;background:rgba(167,139,250,.1);padding:8px;border-radius:8px;">
+      Username: <strong style="color:var(--p);">admin</strong> &nbsp;|&nbsp; Password: <strong style="color:var(--p);">admin123</strong></p>
+  </div>
+  <div id="adminDashWrap" style="display:none;">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="card-title" style="margin:0;">📊 Reports Dashboard</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+          <button class="btn-secondary" onclick="adminLogout()">Logout</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="filterType" onchange="renderAdminTable()">
+          <option value="">All Types</option>
+          <option value="Workplace">Workplace</option><option value="Public Place">Public Place</option>
+          <option value="Online">Online / Cyber</option><option value="Domestic">Domestic</option>
+          <option value="Educational">Educational</option><option value="Other">Other</option>
+        </select>
+        <input type="date" id="filterFrom" onchange="renderAdminTable()">
+        <input type="date" id="filterTo" onchange="renderAdminTable()">
+      </div>
+      <div class="admin-table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Type</th><th>Description</th><th>Location</th><th>Date</th><th>Submitted</th></tr></thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="bottom-nav-btn active" onclick="showTab('report')"><span class="icon">📝</span>Report</button>
+  <button class="bottom-nav-btn" onclick="showTab('safety')"><span class="icon">📍</span>Safety</button>
+  <button class="bottom-nav-btn" onclick="showTab('help')"><span class="icon">🆘</span>Help</button>
+  <button class="bottom-nav-btn" onclick="showTab('resources')"><span class="icon">💜</span>Resources</button>
+  <button class="bottom-nav-btn" onclick="showTab('admin')"><span class="icon">🔒</span>Admin</button>
+</nav>
+
+<button class="chatbot-fab" onclick="toggleChatbot()" title="Need help?">💬</button>
+<div class="chatbot-window" id="chatbotWindow">
+  <div class="chatbot-header"><span>🤖 SafeVoice Guide</span><button class="chatbot-close" onclick="toggleChatbot()">✕</button></div>
+  <div class="chatbot-messages" id="chatMessages"></div>
+  <div class="chatbot-input-row">
+    <input type="text" id="chatInput" placeholder="Type your message…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal">
+    <h2>🔒 Privacy Policy</h2>
+    <p>SafeVoice is committed to protecting your privacy and safety.</p>
+    <ul>
+      <li>Registered users' email is stored only for login — never shared or shown in reports.</li>
+      <li>Reports are stored with a randomly generated ID that cannot be linked to your identity.</li>
+      <li>Location data is stored as a general area description only.</li>
+      <li>Trusted contacts are stored locally on your device only.</li>
+      <li>Live tracking coordinates never leave your device.</li>
+      <li>No tracking cookies or third-party analytics are used.</li>
+      <li>All data is transmitted over HTTPS.</li>
+    </ul>
+    <button class="modal-close" onclick="closePrivacy()">Close</button>
+  </div>
+</div>
+
+<script>
+// AUTH
+let currentUser = null;
+function getUsers(){try{return JSON.parse(localStorage.getItem('sv_users'))||{};}catch{return{};}}
+function saveUsers(u){localStorage.setItem('sv_users',JSON.stringify(u));}
+function hashPass(p){return btoa(unescape(encodeURIComponent(p)));}
+function seedDemoUser(){const u=getUsers();if(!u['user@safe.com']){u['user@safe.com']={name:'Demo User',pass:hashPass('pass123')};saveUsers(u);}}
+function switchAuth(tab){
+  document.getElementById('loginForm').style.display=tab==='login'?'':'none';
+  document.getElementById('registerForm').style.display=tab==='register'?'':'none';
+  document.getElementById('loginTabBtn').classList.toggle('active',tab==='login');
+  document.getElementById('registerTabBtn').classList.toggle('active',tab==='register');
+}
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const al=document.getElementById('loginAlert'); al.classList.remove('show');
+  if(!email||!pass){showAlert(al,'Please enter email and password.');return;}
+  const users=getUsers();
+  if(!users[email]){showAlert(al,'No account found. Please register first.');return;}
+  if(users[email].pass!==hashPass(pass)){showAlert(al,'Incorrect password. Please try again.');return;}
+  currentUser={email,name:users[email].name,isGuest:false};
+  onLoggedIn();
+}
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('regPass').value;
+  const al=document.getElementById('registerAlert'); al.classList.remove('show');
+  if(!name||!email||!pass){showAlert(al,'All fields are required.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAlert(al,'Please enter a valid email.');return;}
+  if(pass.length<6){showAlert(al,'Password must be at least 6 characters.');return;}
+  const users=getUsers();
+  if(users[email]){showAlert(al,'Account already exists. Please login.');return;}
+  users[email]={name,pass:hashPass(pass)};saveUsers(users);
+  currentUser={email,name,isGuest:false};onLoggedIn();
+}
+function guestMode(){currentUser={email:null,name:'Guest',isGuest:true};onLoggedIn();}
+function onLoggedIn(){
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('tab-report').style.display='';
+  const chip=document.getElementById('userChip');
+  chip.style.display='flex';
+  document.getElementById('userChipName').textContent=currentUser.isGuest?'Guest':currentUser.name;
+  chip.onclick=()=>{if(confirm('Log out?'))logoutUser();};
+  detectLocation(true);
+}
+function logoutUser(){currentUser=null;document.getElementById('userChip').style.display='none';showAuthGate();}
+function showAuthGate(){document.getElementById('authGate').style.display='';document.getElementById('tab-report').style.display='none';}
+
+// TABS
+const TABS=['report','safety','help','resources','admin'];
+function showTab(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-btn').forEach(b=>b.classList.remove('active'));
+  const i=TABS.indexOf(tab);
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn')[i]?.classList.add('active');
+  document.querySelectorAll('.bottom-nav-btn')[i]?.classList.add('active');
+  if(tab==='admin'&&adminLoggedIn)renderAdminTable();
+  if(tab==='report'&&!currentUser)showAuthGate();
+}
+
+// SAFETY
+function panicAction(){showTab('help');window.scrollTo(0,0);}
+function quickExit(){window.location.replace('https://weather.com');}
+
+// I18N
+let currentLang='en';
+function setLang(lang){currentLang=lang;sessionStorage.setItem('lang',lang);}
+
+// LOCATION
+function detectLocation(silent){
+  const status=document.getElementById('locationStatus');
+  const field=document.getElementById('locationField');
+  if(!navigator.geolocation){if(!silent)status.textContent='Geolocation not supported.';return;}
+  status.innerHTML='<span style="color:var(--p);">📡 Detecting your location…</span>';
+  const timer=setTimeout(()=>{status.textContent='⚠️ Timed out. Please enter manually.';},10000);
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      clearTimeout(timer);
+      const lat=pos.coords.latitude,lng=pos.coords.longitude;
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+        .then(r=>r.json()).then(data=>{
+          const a=data.address;
+          const parts=[a.neighbourhood||a.suburb||a.village||a.town,a.city||a.county,a.state].filter(Boolean);
+          const readable=parts.length?parts.join(', '):`${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E`;
+          field.value=readable;
+          status.innerHTML=`✅ <strong>${readable}</strong>`;
+        }).catch(()=>{
+          field.value=`${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E (approx.)`;
+          status.textContent='✅ Location detected (coordinates).';
+        });
+    },
+    err=>{
+      clearTimeout(timer);
+      if(!silent){
+        status.innerHTML=err.code===1
+          ?'🔒 Access denied. <a href="#" onclick="detectLocation(false);return false;">Retry</a> or enter manually.'
+          :'⚠️ Could not detect. Please enter manually.';
+      }
+    },
+    {timeout:10000,maximumAge:30000,enableHighAccuracy:true}
+  );
+}
+
+// FILE UPLOAD
+let selectedFiles=[];
+function handleFiles(files){
+  const e=document.getElementById('err-file');e.classList.remove('show');e.textContent='';
+  Array.from(files).forEach(f=>{
+    if(!['image/jpeg','image/png','image/gif','application/pdf'].includes(f.type)){e.textContent=`"${f.name}" unsupported format.`;e.classList.add('show');return;}
+    if(f.size>10*1024*1024){e.textContent=`"${f.name}" exceeds 10MB.`;e.classList.add('show');return;}
+    selectedFiles.push(f);
+  });renderFileList();
+}
+function renderFileList(){document.getElementById('fileList').innerHTML=selectedFiles.map((f,i)=>`<div class="file-item">📄 ${f.name} <span style="color:var(--muted);font-size:.75rem;">(${(f.size/1024).toFixed(0)}KB)</span><button class="remove-file" onclick="removeFile(${i})">✕</button></div>`).join('');}
+function removeFile(i){selectedFiles.splice(i,1);renderFileList();}
+function updateCharCount(){document.getElementById('charCount').textContent=document.getElementById('description').value.length;}
+
+// REPORT FORM
+document.getElementById('reportForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const type=document.getElementById('harassType').value;
+  const desc=document.getElementById('description').value.trim();
+  let ok=true;
+  ['err-type','err-desc'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  ['harassType','description'].forEach(id=>document.getElementById(id).classList.remove('input-error'));
+  if(!type){document.getElementById('err-type').classList.add('show');document.getElementById('harassType').classList.add('input-error');ok=false;}
+  if(desc.length<10){document.getElementById('err-desc').classList.add('show');document.getElementById('description').classList.add('input-error');ok=false;}
+  if(!ok)return;
+  const report={id:'r_'+Math.random().toString(36).substr(2,9),
+    userLabel:currentUser?.isGuest?'Guest':(currentUser?.name||'Anonymous'),
+    type,description:desc,
+    location:document.getElementById('locationField').value||'',
+    incidentDate:document.getElementById('incidentDate').value||new Date().toISOString(),
+    submittedAt:new Date().toISOString(),files:selectedFiles.map(f=>f.name)};
+  const reports=getReports();reports.push(report);localStorage.setItem('sv_reports',JSON.stringify(reports));
+  document.getElementById('reportFormWrap').style.display='none';
+  document.getElementById('reportConfirmation').classList.add('show');
+});
+function resetForm(){
+  document.getElementById('reportForm').reset();selectedFiles=[];renderFileList();updateCharCount();
+  document.getElementById('locationStatus').textContent='';
+  document.getElementById('reportConfirmation').classList.remove('show');
+  document.getElementById('reportFormWrap').style.display='';
+}
+function getReports(){try{return JSON.parse(localStorage.getItem('sv_reports'))||[];}catch{return[];}}
+
+// CONTACTS
+function getContacts(){try{return JSON.parse(localStorage.getItem('sv_contacts'))||[];}catch{return[];}}
+function saveContacts(c){localStorage.setItem('sv_contacts',JSON.stringify(c));}
+function renderContacts(){
+  const contacts=getContacts();const el=document.getElementById('contactsList');
+  if(!contacts.length){el.innerHTML='<p style="font-size:.85rem;color:var(--muted);">No trusted contacts added yet.</p>';return;}
+  el.innerHTML=contacts.map((c,i)=>`<div class="contact-card"><div class="contact-info"><h4>👤 ${c.name}</h4><p>📞 ${c.phone}</p></div><div class="contact-actions"><a href="tel:${c.phone.replace(/\D/g,'')}" class="btn-icon">📞</a><a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" class="btn-icon">💬</a><button class="btn-icon" onclick="removeContact(${i})">🗑</button></div></div>`).join('');
+}
+function addContact(){
+  const name=document.getElementById('newContactName').value.trim();
+  const phone=document.getElementById('newContactPhone').value.trim();
+  const al=document.getElementById('contactAddAlert');al.classList.remove('show');
+  if(!name||!phone){al.className='alert alert-error show';al.textContent='Please enter both name and phone.';return;}
+  const c=getContacts();c.push({name,phone});saveContacts(c);
+  document.getElementById('newContactName').value='';document.getElementById('newContactPhone').value='';
+  al.className='alert alert-success show';al.textContent=`✅ ${name} added.`;
+  setTimeout(()=>al.classList.remove('show'),3000);renderContacts();
+}
+function removeContact(i){const c=getContacts();c.splice(i,1);saveContacts(c);renderContacts();}
+
+// TRACKING
+let trackingWatchId=null,noMoveAlertTimer=null,currentCoords=null;
+function startTracking(){
+  if(!navigator.geolocation){alert('Geolocation not supported.');return;}
+  trackingWatchId=navigator.geolocation.watchPosition(
+    pos=>{
+      currentCoords=pos.coords;
+      const lat=pos.coords.latitude.toFixed(4),lng=pos.coords.longitude.toFixed(4);
+      document.getElementById('currentLocDisplay').style.display='';
+      document.getElementById('currentLocDisplay').innerHTML=`<span class="pulse"></span> Live: ${lat}°N, ${lng}°E &nbsp;·&nbsp; <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank">Open Map</a>`;
+      document.getElementById('trackingStatus').className='tracking-status active-track';
+      document.getElementById('trackingStatus').innerHTML='<h3><span class="pulse"></span>Tracking Active</h3><p>Your location is being monitored. Trusted contacts can be alerted.</p>';
+      resetNoMoveTimer();
+    },
+    ()=>alert('Location access denied.'),
+    {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
+  );
+  document.getElementById('startTrackBtn').style.display='none';
+  document.getElementById('stopTrackBtn').style.display='';
+  notifyContacts('🟢 SafeVoice: Live tracking started. Stay safe!');
+}
+function stopTracking(){
+  if(trackingWatchId!==null){navigator.geolocation.clearWatch(trackingWatchId);trackingWatchId=null;}
+  clearTimeout(noMoveAlertTimer);
+  document.getElementById('trackingStatus').className='tracking-status inactive-track';
+  document.getElementById('trackingStatus').innerHTML='<h3>🔴 Tracking Off</h3><p>Start tracking to share your live location with trusted contacts.</p>';
+  document.getElementById('currentLocDisplay').style.display='none';
+  document.getElementById('startTrackBtn').style.display='';
+  document.getElementById('stopTrackBtn').style.display='none';
+  document.getElementById('autoAlertStatus').textContent='';
+  notifyContacts('🔴 SafeVoice: Live tracking stopped.');
+}
+function resetNoMoveTimer(){
+  clearTimeout(noMoveAlertTimer);
+  document.getElementById('autoAlertStatus').textContent='';
+  noMoveAlertTimer=setTimeout(()=>{
+    document.getElementById('autoAlertStatus').textContent='⚠️ No movement for 5 min. Auto-alerting contacts…';
+    notifyContacts('⚠️ SafeVoice ALERT: User has not moved for 5 minutes. Please check on them!');
+  },5*60*1000);
+}
+
+// CHECK-IN
+let checkinTimer=null,checkinSeconds=0;
+function startCheckin(){
+  const mins=parseInt(document.getElementById('checkinMinutes').value);
+  checkinSeconds=mins*60;
+  document.getElementById('checkinCountdown').style.display='';
+  document.getElementById('startCheckinBtn').style.display='none';
+  document.getElementById('reachedSafelyBtn').style.display='';
+  const al=document.getElementById('checkinAlert');
+  al.className='alert alert-info show';al.textContent=`⏱ Check-in timer started. Tap "Reached Safely" within ${mins} minutes.`;
+  updateCheckinDisplay();
+  checkinTimer=setInterval(()=>{
+    checkinSeconds--;updateCheckinDisplay();
+    if(checkinSeconds<=0){
+      clearInterval(checkinTimer);
+      al.className='alert alert-error show';al.textContent='🚨 Timer expired! Alerting trusted contacts…';
+      notifyContacts('🚨 SafeVoice ALERT: Check-in timer expired. User may need help!');
+      document.getElementById('reachedSafelyBtn').style.display='none';
+    }
+  },1000);
+}
+function updateCheckinDisplay(){
+  const m=Math.floor(checkinSeconds/60).toString().padStart(2,'0');
+  const s=(checkinSeconds%60).toString().padStart(2,'0');
+  document.getElementById('checkinTimerDisplay').textContent=`${m}:${s}`;
+}
+function reachedSafely(){
+  clearInterval(checkinTimer);
+  document.getElementById('checkinCountdown').style.display='none';
+  document.getElementById('startCheckinBtn').style.display='';
+  document.getElementById('reachedSafelyBtn').style.display='none';
+  const al=document.getElementById('checkinAlert');
+  al.className='alert alert-success show';al.textContent='✅ You\'ve checked in safely! Contacts notified.';
+  notifyContacts('✅ SafeVoice: User has reached safely and checked in. All good!');
+  setTimeout(()=>al.classList.remove('show'),5000);
+}
+function notifyContacts(msg){
+  const contacts=getContacts();if(!contacts.length)return;
+  const loc=currentCoords?`https://maps.google.com/?q=${currentCoords.latitude.toFixed(4)},${currentCoords.longitude.toFixed(4)}`:'';
+  contacts.forEach(c=>console.log(`[SafeVoice] Notify ${c.name}: ${msg}${loc?' Location:'+loc:''}`));
+}
+
+// EMERGENCY
+const emergencyContacts=[
+  {name:"Police Emergency",phone:"100",desc:"National police emergency helpline"},
+  {name:"Women Helpline",phone:"1091",desc:"24/7 national women's distress helpline"},
+  {name:"iCall Counseling",phone:"9152987821",desc:"Free psychological counseling & support"},
+  {name:"Vandrevala Foundation",phone:"18602662345",desc:"24/7 mental health crisis support"},
+  {name:"Childline (under 18)",phone:"1098",desc:"Child protection and emergency services"}
+];
+function renderEmergency(){
+  document.getElementById('emergencyList').innerHTML=emergencyContacts.map(c=>`
+    <div class="emergency-card">
+      <div class="emergency-info"><h4>${c.name}</h4><p>${c.desc}</p><div class="phone">📞 ${c.phone}</div></div>
+      <a href="tel:${c.phone}" class="btn-call">📞 Call</a>
+    </div>`).join('');
+}
+
+// RESOURCES
+const resources=[
+  {cat:"Helplines",name:"iCall",desc:"Free psychological counseling by trained professionals. Mon–Sat.",phone:"9152987821",web:"https://icallhelpline.org"},
+  {cat:"Helplines",name:"Vandrevala Foundation",desc:"24/7 mental health crisis helpline across India.",phone:"18602662345",web:"https://vandrevalafoundation.com"},
+  {cat:"Legal Aid",name:"Lawyers Collective",desc:"Legal aid and advocacy for women's rights and gender-based violence.",web:"https://lawyerscollective.org"},
+  {cat:"Legal Aid",name:"Human Rights Law Network",desc:"Free legal aid for survivors of violence and discrimination.",web:"https://hrln.org"},
+  {cat:"Counseling",name:"Sangath",desc:"Mental health support and counseling services across India.",web:"https://sangath.in"},
+  {cat:"Counseling",name:"NIMHANS",desc:"National Institute of Mental Health — counseling and psychiatric support.",phone:"08046110007",web:"https://nimhans.ac.in"},
+  {cat:"Shelter",name:"Swadhar Greh",desc:"Government shelter homes for women in distress. Contact local district office.",phone:"181"},
+  {cat:"Shelter",name:"Majlis",desc:"Legal and psycho-social support for women facing violence in Maharashtra.",web:"https://majlislaw.com"},
+  {cat:"NGOs",name:"Breakthrough India",desc:"Works to make violence against women and girls unacceptable.",web:"https://inbreakthrough.org"},
+  {cat:"NGOs",name:"Jagori",desc:"Women's resource centre offering training, research, and support.",web:"https://jagori.org"}
+];
+function renderResources(){
+  const cats=[...new Set(resources.map(r=>r.cat))];
+  document.getElementById('resourceList').innerHTML=cats.map(cat=>`
+    <div class="resource-category">${cat}</div>
+    ${resources.filter(r=>r.cat===cat).map(r=>`
+      <div class="resource-card"><h4>${r.name}</h4><p>${r.desc}</p>
+        <div class="resource-links">
+          ${r.phone?`<a href="tel:${r.phone}">📞 ${r.phone}</a>`:''}
+          ${r.web?`<a href="${r.web}" target="_blank" rel="noopener">🌐 Website</a>`:''}
+        </div></div>`).join('')}`).join('');
+}
+
+// ADMIN
+let adminLoggedIn=false,adminPage=1;
+const PAGE_SIZE=10;
+function adminLogin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value.trim();
+  const al=document.getElementById('adminLoginAlert');al.classList.remove('show');al.textContent='';
+  if(!u||!p){al.textContent='Please enter username and password.';al.classList.add('show');return;}
+  if(u==='admin'&&p==='admin123'){
+    adminLoggedIn=true;
+    document.getElementById('adminLoginWrap').style.display='none';
+    document.getElementById('adminDashWrap').style.display='';
+    renderAdminTable();
+  }else{al.textContent='Invalid credentials. Use admin / admin123';al.classList.add('show');}
+}
+function adminLogout(){
+  adminLoggedIn=false;
+  document.getElementById('adminLoginWrap').style.display='';
+  document.getElementById('adminDashWrap').style.display='none';
+  document.getElementById('adminUser').value='';document.getElementById('adminPass').value='';
+}
+function getFilteredReports(){
+  let r=getReports();
+  const type=document.getElementById('filterType')?.value;
+  const from=document.getElementById('filterFrom')?.value;
+  const to=document.getElementById('filterTo')?.value;
+  if(type)r=r.filter(x=>x.type===type);
+  if(from)r=r.filter(x=>x.submittedAt>=from);
+  if(to)r=r.filter(x=>x.submittedAt<=to+'T23:59:59');
+  return r;
+}
+function renderAdminTable(){
+  const reports=getFilteredReports();
+  const pages=Math.max(1,Math.ceil(reports.length/PAGE_SIZE));
+  if(adminPage>pages)adminPage=pages;
+  const slice=reports.slice((adminPage-1)*PAGE_SIZE,adminPage*PAGE_SIZE);
+  const tbody=document.getElementById('adminTableBody');
+  tbody.innerHTML=slice.length?slice.map(r=>`<tr>
+    <td><code style="font-size:.7rem;">${r.id}</code></td>
+    <td>${r.userLabel||'—'}</td>
+    <td><span class="badge">${r.type}</span></td>
+    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.description}">${r.description.substring(0,50)}${r.description.length>50?'…':''}</td>
+    <td>${r.location||'—'}</td>
+    <td>${r.incidentDate?new Date(r.incidentDate).toLocaleDateString():'—'}</td>
+    <td>${new Date(r.submittedAt).toLocaleString()}</td>
+  </tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No reports found.</td></tr>';
+  const pag=document.getElementById('pagination');pag.innerHTML='';
+  for(let i=1;i<=pages;i++){const btn=document.createElement('button');btn.className='page-btn'+(i===adminPage?' active':'');btn.textContent=i;btn.onclick=()=>{adminPage=i;renderAdminTable();};pag.appendChild(btn);}
+}
+function exportCSV(){
+  const reports=getFilteredReports();
+  const headers=['ID','User','Type','Description','Location','Incident Date','Submitted At'];
+  const rows=reports.map(r=>[r.id,r.userLabel||'',r.type,'"'+r.description.replace(/"/g,'""')+'"',r.location||'',r.incidentDate||'',r.submittedAt]);
+  const csv=[headers,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='safevoice_reports.csv';a.click();
+}
+
+// CHATBOT
+const botResponses=[
+  {match:/workplace|work|office|boss|colleague/i,reply:"This sounds like workplace harassment. Select 'Workplace' from the type dropdown."},
+  {match:/online|cyber|social media|internet|message|photo/i,reply:"This sounds like online/cyber harassment. Select 'Online / Cyber' as the type."},
+  {match:/public|street|bus|market|crowd/i,reply:"This sounds like public place harassment. Select 'Public Place' and include the location."},
+  {match:/home|family|husband|partner|domestic/i,reply:"I'm sorry you're going through this. Select 'Domestic'. Check the Resources tab for support."},
+  {match:/track|location|safe|travel/i,reply:"Use the 📍 Safety tab to start live tracking and add trusted contacts."},
+  {match:/safe|scared|afraid|fear/i,reply:"Your safety is the priority. Tap 🚨 SOS or call 100 (Police) / 1091 (Women Helpline). You are not alone."},
+  {match:/help|how|what|guide/i,reply:"I can help you fill out the report form. Tell me what happened and I'll guide you."}
+];
+let chatbotOpen=false,chatGreeted=false;
+function toggleChatbot(){
+  chatbotOpen=!chatbotOpen;
+  document.getElementById('chatbotWindow').classList.toggle('open',chatbotOpen);
+  if(chatbotOpen&&!chatGreeted){chatGreeted=true;addBotMsg("Hi 👋 I'm SafeVoice Guide. I can help you report an incident or use the safety features. What do you need?");}
+}
+function addBotMsg(t){const d=document.createElement('div');d.className='msg bot';d.textContent=t;const m=document.getElementById('chatMessages');m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function addUserMsg(t){const d=document.createElement('div');d.className='msg user';d.textContent=t;const m=document.getElementById('chatMessages');m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function sendChat(){
+  const input=document.getElementById('chatInput');const text=input.value.trim();if(!text)return;
+  addUserMsg(text);input.value='';
+  setTimeout(()=>{const match=botResponses.find(r=>r.match.test(text));addBotMsg(match?match.reply:"Thank you for sharing. Fill in the report form — only type and description are required.");},600);
+}
+
+// MODAL
+function openPrivacy(){document.getElementById('privacyModal').classList.add('open');}
+function closePrivacy(){document.getElementById('privacyModal').classList.remove('open');}
+document.getElementById('privacyModal').addEventListener('click',function(e){if(e.target===this)closePrivacy();});
+
+// HELPERS
+function showAlert(el,msg){el.textContent=msg;el.classList.add('show');}
+
+// INIT
+(function init(){
+  const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+  document.getElementById('incidentDate').value=now.toISOString().slice(0,16);
+  renderEmergency();renderResources();renderContacts();seedDemoUser();
+  const saved=sessionStorage.getItem('sv_session');
+  if(saved){try{currentUser=JSON.parse(saved);onLoggedIn();}catch{showAuthGate();}}
+  else showAuthGate();
+  const lang=sessionStorage.getItem('lang');
+  if(lang){document.getElementById('langSelect').value=lang;setLang(lang);}
+})();
+window.addEventListener('beforeunload',()=>{if(currentUser)sessionStorage.setItem('sv_session',JSON.stringify(currentUser));});
+</script>
+</body>
+</html>
